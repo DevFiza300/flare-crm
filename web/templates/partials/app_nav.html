@@ -1,0 +1,28 @@
+{{define "partials/app_nav.html"}}
+<div class="topbar">
+  <header class="app-header wrap">
+    <a class="brand" href="/app">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>{{.AppName}}</span>
+    </a>
+    <nav class="nav">
+      {{if .Org}}
+        <a href="/app/{{.Org.Slug}}">Command</a>
+        <a href="/app/{{.Org.Slug}}/monitors">Monitors</a>
+        <a href="/app/{{.Org.Slug}}/topology">Topology</a>
+        <a href="/app/{{.Org.Slug}}/slos">SLOs</a>
+        <a href="/app/{{.Org.Slug}}/incidents">Incidents</a>
+        <a href="/app/{{.Org.Slug}}/status-pages">Status</a>
+        <a href="/app/{{.Org.Slug}}/maintenance">Maint</a>
+        <a href="/app/{{.Org.Slug}}/settings">Settings</a>
+      {{end}}
+      {{if .User}}
+        <span class="muted">{{.User.Name}}</span>
+        <form method="post" action="/logout" style="display:inline">
+          <button class="btn btn-ghost btn-sm" type="submit">Sign out</button>
+        </form>
+      {{end}}
+    </nav>
+  </header>
+</div>
+{{end}}

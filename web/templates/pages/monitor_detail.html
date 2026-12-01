@@ -1,0 +1,85 @@
+{{define "pages/monitor_detail.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Data.Monitor.Name}} · {{.AppName}}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  {{template "partials/app_nav.html" .}}
+  <main class="wrap app-shell">
+    <div class="app-top">
+      <div>
+        <h1>{{.Data.Monitor.Name}}</h1>
+        <p>
+          <span class="badge pending">{{.Data.Monitor.Kind}}</span>
+          {{if eq .Data.Monitor.Kind "heartbeat"}}
+            Heartbeat token endpoint
+          {{else}}
+            <span class="truncate">{{.Data.Monitor.URL}}</span>
+          {{end}}
+        </p>
+      </div>
+      <div class="hero-actions">
+        <span class="badge {{statusClass .Data.Monitor.Status}}">{{.Data.Monitor.Status}}</span>
+        <form method="post" action="/app/{{.Org.Slug}}/monitors/{{.Data.Monitor.ID}}/pause">
+          {{if eq .Data.Monitor.Status "paused"}}
+            <input type="hidden" name="paused" value="0">
+            <button class="btn btn-ghost btn-sm" type="submit">Resume</button>
+          {{else}}
+            <input type="hidden" name="paused" value="1">
+            <button class="btn btn-ghost btn-sm" type="submit">Pause</button>
+          {{end}}
+        </form>
+        <form method="post" action="/app/{{.Org.Slug}}/monitors/{{.Data.Monitor.ID}}/delete" onsubmit="return confirm('Delete this monitor?')">
+          <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+        </form>
+      </div>
+    </div>
+
+    {{if eq .Data.Monitor.Kind "heartbeat"}}
+    <section class="panel">
+      <div class="panel-head"><h2>Heartbeat ingestion</h2></div>
+      <p>Have your cron/worker hit this URL on every successful run:</p>
+      <pre class="codeblock">curl -X POST {{.Data.AppURL}}/heartbeat/{{.Data.Monitor.HeartbeatToken}}</pre>
+      <p class="muted">Grace window: {{.Data.Monitor.GraceSec}}s · expected interval: {{.Data.Monitor.IntervalSec}}s</p>
+    </section>
+    {{end}}
+
+    <section class="stats">
+      <div class="stat"><div class="label">30d uptime</div><div class="value">{{printf "%.3f" .Data.Uptime}}%</div></div>
+      <div class="stat"><div class="label">Last latency</div><div class="value">{{latency .Data.Monitor.LastLatencyMs}}</div></div>
+      <div class="stat"><div class="label">Interval</div><div class="value">{{.Data.Monitor.IntervalSec}}s</div></div>
+      <div class="stat"><div class="label">{{if eq .Data.Monitor.Kind "heartbeat"}}Grace{{else}}Expected{{end}}</div><div class="value">{{if eq .Data.Monitor.Kind "heartbeat"}}{{.Data.Monitor.GraceSec}}s{{else}}{{.Data.Monitor.ExpectedStatus}}{{end}}</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Recent checks</h2></div>
+      {{if .Data.Checks}}
+      <div class="spark" aria-hidden="true" style="margin-bottom:1rem">
+        {{range .Data.Checks}}
+          <span class="{{if not .Success}}fail{{end}}" style="height:{{if .Success}}{{if gt .LatencyMs 200}}22{{else}}14{{end}}{{else}}26{{end}}px"></span>
+        {{end}}
+      </div>
+      <table>
+        <thead><tr><th>When</th><th>Result</th><th>Status</th><th>Latency</th><th>Detail</th></tr></thead>
+        <tbody>
+          {{range .Data.Checks}}
+          <tr>
+            <td class="muted">{{formatTime .CheckedAt}}</td>
+            <td>{{if .Success}}<span class="badge ok">ok</span>{{else}}<span class="badge down">fail</span>{{end}}</td>
+            <td class="mono">{{.StatusCode}}</td>
+            <td class="mono">{{.LatencyMs}}ms</td>
+            <td class="muted truncate">{{if .Error}}{{.Error}}{{else}}—{{end}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{else}}<div class="empty">Waiting for the first check…</div>{{end}}
+    </section>
+  </main>
+</body>
+</html>
+{{end}}

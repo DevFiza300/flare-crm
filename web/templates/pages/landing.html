@@ -1,0 +1,108 @@
+{{define "pages/landing.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.AppName}} — Reliability command center</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <header class="site-header">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>{{.AppName}}</span>
+        </a>
+        <nav class="nav">
+          <a href="/status/northwind">Status demo</a>
+          <a href="/login">Sign in</a>
+          <a class="btn btn-primary btn-sm" href="/register">Start free</a>
+        </nav>
+      </header>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">ops / reliability / golang</p>
+        <h1>Know the blast radius before customers do.</h1>
+        <p class="lead">
+          Flare is a reliability command center for SaaS teams: HTTP probes, heartbeat dead-man’s switches,
+          dependency maps, SLO error budgets, maintenance windows, and public status pages — one Go service,
+          not five bolted tools.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/login">Open demo workspace</a>
+          <a class="btn btn-ghost" href="/status/northwind">Public status page</a>
+        </div>
+        <p class="hero-note">demo@flare.dev · demo12345</p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="console-bar">
+          <span>northwind · command</span>
+          <span>sse connected</span>
+        </div>
+        <div class="console-body">
+          <div class="status-card">
+            <div class="status-row"><span>checkout.api</span><span class="badge ok">up 99.9%</span></div>
+          </div>
+          <div class="status-card">
+            <div class="status-row"><span>invoice.cron</span><span class="badge ok">heartbeat</span></div>
+          </div>
+          <div class="status-card">
+            <div class="status-row"><span>payments.canary</span><span class="badge down">impact x2</span></div>
+          </div>
+          <div class="status-card">
+            <div class="status-row"><span>error_budget.checkout</span><span class="badge pending">74% left</span></div>
+          </div>
+        </div>
+        <div class="console-meta">worker tick 30s · incidents auto-open · status sync</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>What problem this solves</h2>
+      <p class="sub">Not “is the URL up?” — but “can we ship, who is impacted, and have we told customers?”</p>
+      <div class="grid-3">
+        <article class="feature">
+          <h3>Silent worker failure</h3>
+          <p>HTTP monitors miss cron jobs. Heartbeats are a dead-man’s switch: miss the grace window, Flare opens an incident.</p>
+        </article>
+        <article class="feature">
+          <h3>Unknown blast radius</h3>
+          <p>The dependency map shows which edge/API/worker services sit downstream so on-call knows the impact path.</p>
+        </article>
+        <article class="feature">
+          <h3>Burned error budgets</h3>
+          <p>SLOs turn raw uptime into a shipping signal. Maintenance windows keep planned work from paging the team.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Client walkthrough path</h2>
+      <p class="sub">Detect → assess → communicate, built entirely in Golang.</p>
+      <div class="grid-3">
+        <article class="feature">
+          <h3>1. Command center</h3>
+          <p>Live event stream, monitors, open incidents, and SLO burn bars in one console.</p>
+        </article>
+        <article class="feature">
+          <h3>2. Topology + SLOs</h3>
+          <p>Click a failing node, compute blast radius, show whether customer-facing budgets are at risk.</p>
+        </article>
+        <article class="feature">
+          <h3>3. Status + API</h3>
+          <p>Public status for customers, webhook alerts for ops, Bearer API for CI/automation.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">Flare · pure Go · SQLite · workers · SSE · API keys</footer>
+  </div>
+</body>
+</html>
+{{end}}

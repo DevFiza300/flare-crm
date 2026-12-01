@@ -1,0 +1,42 @@
+{{define "pages/register.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account · {{.AppName}}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div class="wrap-narrow">
+    <header class="site-header" style="justify-content:center">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>{{.AppName}}</span>
+      </a>
+    </header>
+    <div class="auth-card">
+      <h1>Create your workspace</h1>
+      <p class="sub">Spin up monitors and a public status page in minutes.</p>
+      {{if .Error}}<div class="alert alert-error">{{.Error}}</div>{{end}}
+      <form class="form" method="post" action="/register">
+        <label>Your name
+          <input type="text" name="name" required placeholder="Alex Rivera">
+        </label>
+        <label>Work email
+          <input type="email" name="email" required placeholder="alex@company.com">
+        </label>
+        <label>Organization
+          <input type="text" name="org_name" required placeholder="Acme Platform">
+        </label>
+        <label>Password
+          <input type="password" name="password" required minlength="8" placeholder="At least 8 characters">
+        </label>
+        <button class="btn btn-primary" type="submit">Create account</button>
+      </form>
+      <p class="sub" style="margin-top:1rem">Already have an account? <a href="/login">Sign in</a></p>
+    </div>
+  </div>
+</body>
+</html>
+{{end}}

@@ -1,0 +1,44 @@
+{{define "pages/monitors.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitors · {{.AppName}}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  {{template "partials/app_nav.html" .}}
+  <main class="wrap app-shell">
+    <div class="app-top">
+      <div>
+        <h1>Monitors</h1>
+        <p>HTTP probes + heartbeat dead-man’s switches with auto-incident hooks</p>
+      </div>
+      <a class="btn btn-primary btn-sm" href="/app/{{.Org.Slug}}/monitors/new">New monitor</a>
+    </div>
+    <section class="panel">
+      {{if .Data}}
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Kind</th><th>Target</th><th>Status</th><th>30d uptime</th><th>Latency</th></tr>
+        </thead>
+        <tbody>
+          {{range .Data}}
+          <tr>
+            <td><a href="/app/{{$.Org.Slug}}/monitors/{{.Monitor.ID}}">{{.Monitor.Name}}</a></td>
+            <td class="muted">{{.Monitor.Kind}}</td>
+            <td class="truncate muted">{{if eq .Monitor.Kind "heartbeat"}}/heartbeat/…{{else}}{{.Monitor.URL}}{{end}}</td>
+            <td><span class="badge {{statusClass .Monitor.Status}}">{{.Monitor.Status}}</span></td>
+            <td class="mono">{{printf "%.3f" .Uptime}}%</td>
+            <td class="mono">{{latency .Monitor.LastLatencyMs}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{else}}<div class="empty">No monitors configured.</div>{{end}}
+    </section>
+  </main>
+</body>
+</html>
+{{end}}

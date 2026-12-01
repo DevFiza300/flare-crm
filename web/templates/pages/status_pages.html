@@ -1,0 +1,49 @@
+{{define "pages/status_pages.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Status pages · {{.AppName}}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  {{template "partials/app_nav.html" .}}
+  <main class="wrap app-shell">
+    <div class="app-top">
+      <div>
+        <h1>Status pages</h1>
+        <p>Public pages your customers can trust during incidents</p>
+      </div>
+      <a class="btn btn-primary btn-sm" href="/app/{{.Org.Slug}}/status-pages/new">New status page</a>
+    </div>
+    <section class="panel">
+      {{if .Data}}
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Slug</th>
+            <th>Headline</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Data}}
+          <tr>
+            <td>{{.Name}}</td>
+            <td class="mono">{{.Slug}}</td>
+            <td class="muted">{{.Headline}}</td>
+            <td><a class="btn btn-ghost btn-sm" href="/status/{{.Slug}}" target="_blank" rel="noopener">Open</a></td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <div class="empty">No status pages yet.</div>
+      {{end}}
+    </section>
+  </main>
+</body>
+</html>
+{{end}}

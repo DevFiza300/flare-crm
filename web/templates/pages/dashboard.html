@@ -1,0 +1,102 @@
+{{define "pages/dashboard.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Command center · {{.AppName}}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  {{template "partials/app_nav.html" .}}
+  <main class="wrap app-shell">
+    <div class="app-top">
+      <div>
+        <h1>{{.Org.Name}} command center</h1>
+        <p>Detect → assess blast radius → protect error budgets → tell customers</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-ghost btn-sm" href="/app/{{.Org.Slug}}/topology">Dependency map</a>
+        <a class="btn btn-primary btn-sm" href="/app/{{.Org.Slug}}/monitors/new">Add monitor</a>
+      </div>
+    </div>
+
+    <section class="stats stats-6">
+      <div class="stat"><div class="label">Monitors</div><div class="value">{{.Data.Stats.MonitorCount}}</div></div>
+      <div class="stat"><div class="label">Up now</div><div class="value">{{.Data.Stats.UpCount}}</div></div>
+      <div class="stat"><div class="label">Heartbeats</div><div class="value">{{.Data.Stats.HeartbeatCount}}</div></div>
+      <div class="stat"><div class="label">Open incidents</div><div class="value">{{.Data.Stats.OpenIncidents}}</div></div>
+      <div class="stat"><div class="label">SLOs at risk</div><div class="value">{{.Data.Stats.SLOsAtRisk}}</div></div>
+      <div class="stat"><div class="label">30d uptime</div><div class="value">{{printf "%.2f" .Data.Stats.AvgUptime30d}}%</div></div>
+    </section>
+
+    <div class="split">
+      <section class="panel">
+        <div class="panel-head"><h2>Live ops feed</h2><span class="live-dot">live</span></div>
+        <div id="live-feed" class="live-feed" data-org="{{.Org.Slug}}">
+          <div class="muted">Connecting to event stream…</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Error budgets</h2><a href="/app/{{.Org.Slug}}/slos">Manage</a></div>
+        {{range .Data.SLOs}}
+        <div class="slo-row">
+          <div>
+            <strong>{{.Name}}</strong>
+            <div class="muted">target {{printf "%.2f" .TargetPercent}}% · now {{printf "%.3f" .CurrentUptime}}%</div>
+          </div>
+          <div class="budget">
+            <div class="budget-bar"><span style="width:{{printf "%.0f" .BudgetRemaining}}%" class="{{if .Burning}}burn{{end}}"></span></div>
+            <div class="muted">{{printf "%.0f" .BudgetRemaining}}% budget left</div>
+          </div>
+        </div>
+        {{else}}
+        <div class="empty">No SLOs yet.</div>
+        {{end}}
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Monitors</h2><a href="/app/{{.Org.Slug}}/monitors">View all</a></div>
+      {{if .Data.Monitors}}
+      <table>
+        <thead><tr><th>Name</th><th>Kind</th><th>Status</th><th>Latency</th><th>Checked</th></tr></thead>
+        <tbody>
+          {{range .Data.Monitors}}
+          <tr>
+            <td><a href="/app/{{$.Org.Slug}}/monitors/{{.ID}}">{{.Name}}</a></td>
+            <td class="muted">{{.Kind}}</td>
+            <td><span class="badge {{statusClass .Status}}">{{.Status}}</span></td>
+            <td class="mono">{{latency .LastLatencyMs}}</td>
+            <td class="muted">{{relTimePtr .LastCheckedAt}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{else}}<div class="empty">No monitors yet.</div>{{end}}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Open incidents</h2><a href="/app/{{.Org.Slug}}/incidents">History</a></div>
+      {{if .Data.Incidents}}
+      <table>
+        <thead><tr><th>Title</th><th>Status</th><th>Impact</th><th>Opened</th></tr></thead>
+        <tbody>
+          {{range .Data.Incidents}}
+          <tr>
+            <td><a href="/app/{{$.Org.Slug}}/incidents/{{.ID}}">{{.Title}}</a></td>
+            <td><span class="badge {{incidentClass .Status}}">{{.Status}}</span></td>
+            <td><span class="badge {{impactClass .Impact}}">{{.Impact}}</span></td>
+            <td class="muted">{{relTime .CreatedAt}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{else}}<div class="empty">All clear — no open incidents.</div>{{end}}
+    </section>
+  </main>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
+{{end}}

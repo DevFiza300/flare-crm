@@ -1,0 +1,49 @@
+{{define "pages/status_page_new.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New status page · {{.AppName}}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  {{template "partials/app_nav.html" .}}
+  <main class="wrap app-shell">
+    <div class="app-top">
+      <div>
+        <h1>New status page</h1>
+        <p>Publish component health under a shareable public URL.</p>
+      </div>
+    </div>
+    <section class="panel" style="max-width:640px">
+      {{if .Error}}<div class="alert alert-error">{{.Error}}</div>{{end}}
+      <form class="form" method="post" action="/app/{{.Org.Slug}}/status-pages">
+        <label>Name
+          <input name="name" required placeholder="Acme Platform Status">
+        </label>
+        <label>Slug
+          <input name="slug" placeholder="acme" pattern="[a-z0-9\-]*">
+        </label>
+        <label>Headline
+          <input name="headline" placeholder="Current system status">
+        </label>
+        <label>Components
+          <div class="checkbox-list">
+            {{range .Data}}
+            <label>
+              <input type="checkbox" name="monitor_ids" value="{{.ID}}" checked>
+              <span>{{.Name}}</span>
+            </label>
+            {{else}}
+            <span class="muted">Create monitors first, then attach them here.</span>
+            {{end}}
+          </div>
+        </label>
+        <button class="btn btn-primary" type="submit">Publish status page</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
+{{end}}

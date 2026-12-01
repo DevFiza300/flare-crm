@@ -1,0 +1,100 @@
+{{define "pages/topology.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dependency map · {{.AppName}}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  {{template "partials/app_nav.html" .}}
+  <main class="wrap app-shell">
+    <div class="app-top">
+      <div>
+        <h1>Service dependency map</h1>
+        <p>Model how services depend on each other, then compute blast radius when one fails.</p>
+      </div>
+    </div>
+
+    {{if .Data.Blast}}
+    <section class="panel alert-ok" style="background:#fff8f0;border-color:rgba(217,72,15,.25)">
+      <strong>Blast radius for {{.Data.Blast.Root.Name}}</strong>
+      <p class="muted" style="margin:.4rem 0 0">
+        Depth {{.Data.Blast.Depth}} ·
+        {{if .Data.Blast.Affected}}
+          downstream impact:
+          {{range $i, $s := .Data.Blast.Affected}}{{if $i}}, {{end}}{{$s.Name}}{{end}}
+        {{else}}
+          no downstream dependents
+        {{end}}
+      </p>
+    </section>
+    {{end}}
+
+    <section class="panel">
+      <div class="panel-head"><h2>Topology</h2></div>
+      <div class="topo-grid">
+        {{range .Data.Services}}
+        <article class="topo-card {{if .Monitor}}{{statusClass .Monitor.Status}}{{end}}">
+          <div class="topo-tier">{{.Tier}}</div>
+          <h3>{{.Name}}</h3>
+          {{if .Monitor}}
+            <span class="badge {{statusClass .Monitor.Status}}">{{.Monitor.Status}}</span>
+          {{else}}
+            <span class="muted">No monitor linked</span>
+          {{end}}
+          <div class="muted" style="margin-top:.6rem;font-size:.82rem">
+            depends on {{len .DependsOn}} · dependents {{len .Dependents}}
+          </div>
+          <a class="btn btn-ghost btn-sm" style="margin-top:.7rem" href="/app/{{$.Org.Slug}}/topology?blast={{.ID}}">Compute blast radius</a>
+        </article>
+        {{else}}
+        <div class="empty">No services yet — add nodes below.</div>
+        {{end}}
+      </div>
+    </section>
+
+    <div class="split">
+      <section class="panel">
+        <div class="panel-head"><h2>Add service node</h2></div>
+        <form class="form" method="post" action="/app/{{.Org.Slug}}/topology/services">
+          <label>Name<input name="name" required placeholder="Auth service"></label>
+          <label>Tier
+            <select name="tier">
+              <option value="edge">edge</option>
+              <option value="api" selected>api</option>
+              <option value="worker">worker</option>
+              <option value="data">data</option>
+            </select>
+          </label>
+          <label>Linked monitor
+            <select name="monitor_id">
+              <option value="">None</option>
+              {{range .Data.Monitors}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+            </select>
+          </label>
+          <button class="btn btn-primary" type="submit">Add service</button>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Add dependency</h2></div>
+        <form class="form" method="post" action="/app/{{.Org.Slug}}/topology/deps">
+          <label>From (depends)
+            <select name="from_id" required>
+              {{range .Data.Services}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+            </select>
+          </label>
+          <label>On (dependency)
+            <select name="to_id" required>
+              {{range .Data.Services}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+            </select>
+          </label>
+          <button class="btn btn-primary" type="submit">Link dependency</button>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
+{{end}}

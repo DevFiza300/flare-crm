@@ -1,0 +1,81 @@
+{{define "pages/public_status.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Data.Page.Name}} · Status</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <meta http-equiv="refresh" content="30">
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <header class="site-header">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>{{.AppName}}</span>
+        </a>
+        <nav class="nav">
+          <span class="muted">status page</span>
+        </nav>
+      </header>
+    </div>
+  </div>
+  <div class="wrap">
+    <section class="public-hero">
+      {{if eq .Data.Overall "operational"}}
+        <div class="overall">All systems operational</div>
+      {{else if eq .Data.Overall "degraded"}}
+        <div class="overall degraded">Degraded performance</div>
+      {{else}}
+        <div class="overall major_outage">Major outage</div>
+      {{end}}
+      <h1>{{.Data.Page.Name}}</h1>
+      <p class="muted">{{.Data.Page.Headline}}</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Components</h2></div>
+      {{range .Data.Components}}
+      <div class="component">
+        <div>
+          <strong>{{.DisplayName}}</strong>
+          {{if .Monitor}}
+          <div class="muted" style="font-size:0.85rem">Checked {{relTimePtr .Monitor.LastCheckedAt}} · {{latency .Monitor.LastLatencyMs}}</div>
+          {{end}}
+        </div>
+        {{if .Monitor}}
+          <span class="badge {{statusClass .Monitor.Status}}">{{.Monitor.Status}}</span>
+        {{end}}
+      </div>
+      {{else}}
+      <div class="empty">No components published on this page.</div>
+      {{end}}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Past incidents</h2></div>
+      {{range .Data.Incidents}}
+      <div style="padding:0.9rem 0; border-bottom:1px solid var(--line)">
+        <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+          <strong>{{.Title}}</strong>
+          <span class="badge {{incidentClass .Status}}">{{.Status}}</span>
+        </div>
+        <div class="muted" style="font-size:0.85rem;margin:0.25rem 0 0.6rem">{{formatTime .CreatedAt}}</div>
+        {{range .Updates}}
+        <div class="timeline-body" style="margin-bottom:0.5rem">
+          <div><strong>{{.Status}}</strong> <span class="muted">· {{formatTime .CreatedAt}}</span></div>
+          <p style="margin:0.3rem 0 0">{{.Message}}</p>
+        </div>
+        {{end}}
+      </div>
+      {{else}}
+      <div class="empty">No incidents in recent history.</div>
+      {{end}}
+    </section>
+  </div>
+  <footer class="footer">Status page refreshes every 30 seconds</footer>
+</body>
+</html>
+{{end}}

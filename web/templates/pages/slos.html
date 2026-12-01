@@ -1,0 +1,60 @@
+{{define "pages/slos.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLOs · {{.AppName}}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  {{template "partials/app_nav.html" .}}
+  <main class="wrap app-shell">
+    <div class="app-top">
+      <div>
+        <h1>SLOs & error budgets</h1>
+        <p>Translate raw uptime into a shipping decision: are we burning reliability budget?</p>
+      </div>
+    </div>
+
+    <section class="panel">
+      {{range .Data.SLOs}}
+      <div class="slo-row" style="padding:1rem 0;border-bottom:1px solid var(--line)">
+        <div>
+          <strong>{{.Name}}</strong>
+          {{if .Burning}}<span class="badge down">at risk</span>{{else}}<span class="badge ok">healthy</span>{{end}}
+          <div class="muted">
+            {{if .Monitor}}monitor: {{.Monitor.Name}} · {{end}}
+            {{.WindowDays}}d window · target {{printf "%.2f" .TargetPercent}}% · current {{printf "%.3f" .CurrentUptime}}%
+          </div>
+        </div>
+        <div class="budget" style="min-width:180px">
+          <div class="budget-bar"><span style="width:{{printf "%.0f" .BudgetRemaining}}%" class="{{if .Burning}}burn{{end}}"></span></div>
+          <div class="muted">{{printf "%.0f" .BudgetRemaining}}% budget remaining</div>
+        </div>
+      </div>
+      {{else}}
+      <div class="empty">No SLOs defined yet.</div>
+      {{end}}
+    </section>
+
+    <section class="panel" style="max-width:640px">
+      <div class="panel-head"><h2>Create SLO</h2></div>
+      <form class="form" method="post" action="/app/{{.Org.Slug}}/slos">
+        <label>Name<input name="name" required placeholder="Checkout availability"></label>
+        <label>Monitor
+          <select name="monitor_id" required>
+            {{range .Data.Monitors}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+          </select>
+        </label>
+        <div class="form-row">
+          <label>Target %<input name="target_percent" type="number" step="0.01" value="99.9"></label>
+          <label>Window days<input name="window_days" type="number" value="30"></label>
+        </div>
+        <button class="btn btn-primary" type="submit">Save SLO</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
+{{end}}

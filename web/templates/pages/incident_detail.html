@@ -1,0 +1,61 @@
+{{define "pages/incident_detail.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Data.Title}} · {{.AppName}}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  {{template "partials/app_nav.html" .}}
+  <main class="wrap app-shell">
+    <div class="app-top">
+      <div>
+        <h1>{{.Data.Title}}</h1>
+        <p>
+          <span class="badge {{incidentClass .Data.Status}}">{{.Data.Status}}</span>
+          <span class="badge {{impactClass .Data.Impact}}">{{.Data.Impact}}</span>
+          · opened {{relTime .Data.CreatedAt}}
+        </p>
+      </div>
+    </div>
+
+    <section class="panel" style="max-width:720px">
+      <div class="panel-head"><h2>Timeline</h2></div>
+      <div class="timeline">
+        {{range .Data.Updates}}
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-body">
+            <div><strong>{{.Status}}</strong> <span class="muted">· {{formatTime .CreatedAt}}</span></div>
+            <p style="margin:0.35rem 0 0">{{.Message}}</p>
+          </div>
+        </div>
+        {{end}}
+      </div>
+    </section>
+
+    {{if ne .Data.Status "resolved"}}
+    <section class="panel" style="max-width:720px">
+      <div class="panel-head"><h2>Post an update</h2></div>
+      <form class="form" method="post" action="/app/{{.Org.Slug}}/incidents/{{.Data.ID}}/updates">
+        <label>Status
+          <select name="status">
+            <option value="investigating">Investigating</option>
+            <option value="identified">Identified</option>
+            <option value="monitoring">Monitoring</option>
+            <option value="resolved">Resolved</option>
+          </select>
+        </label>
+        <label>Message
+          <textarea name="message" required placeholder="We identified the root cause and are applying a fix..."></textarea>
+        </label>
+        <button class="btn btn-primary" type="submit">Publish update</button>
+      </form>
+    </section>
+    {{end}}
+  </main>
+</body>
+</html>
+{{end}}

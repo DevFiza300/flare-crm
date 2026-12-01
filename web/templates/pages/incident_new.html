@@ -1,0 +1,52 @@
+{{define "pages/incident_new.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report incident · {{.AppName}}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  {{template "partials/app_nav.html" .}}
+  <main class="wrap app-shell">
+    <div class="app-top">
+      <div>
+        <h1>Report incident</h1>
+        <p>Start a customer-facing incident timeline.</p>
+      </div>
+    </div>
+    <section class="panel" style="max-width:640px">
+      {{if .Error}}<div class="alert alert-error">{{.Error}}</div>{{end}}
+      <form class="form" method="post" action="/app/{{.Org.Slug}}/incidents">
+        <label>Title
+          <input name="title" required placeholder="Elevated API latency in eu-west">
+        </label>
+        <div class="form-row">
+          <label>Impact
+            <select name="impact">
+              <option value="minor">Minor</option>
+              <option value="major">Major</option>
+              <option value="critical">Critical</option>
+              <option value="none">None</option>
+            </select>
+          </label>
+          <label>Related monitor
+            <select name="monitor_id">
+              <option value="">None</option>
+              {{range .Data}}
+              <option value="{{.ID}}">{{.Name}}</option>
+              {{end}}
+            </select>
+          </label>
+        </div>
+        <label>Initial update
+          <textarea name="message" placeholder="We are investigating reports of..."></textarea>
+        </label>
+        <button class="btn btn-primary" type="submit">Open incident</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
+{{end}}

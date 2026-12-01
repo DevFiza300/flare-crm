@@ -1,0 +1,49 @@
+{{define "pages/maintenance.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maintenance · {{.AppName}}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  {{template "partials/app_nav.html" .}}
+  <main class="wrap app-shell">
+    <div class="app-top">
+      <div>
+        <h1>Maintenance windows</h1>
+        <p>Planned work shouldn’t page the team. Failures inside an active window are suppressed from auto-incidents.</p>
+      </div>
+    </div>
+    <section class="panel">
+      {{if .Data}}
+      <table>
+        <thead><tr><th>Title</th><th>Starts</th><th>Ends</th></tr></thead>
+        <tbody>
+          {{range .Data}}
+          <tr>
+            <td>{{.Title}}</td>
+            <td class="muted">{{formatTime .StartsAt}}</td>
+            <td class="muted">{{formatTime .EndsAt}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{else}}<div class="empty">No maintenance windows scheduled.</div>{{end}}
+    </section>
+    <section class="panel" style="max-width:640px">
+      <div class="panel-head"><h2>Schedule window</h2></div>
+      <form class="form" method="post" action="/app/{{.Org.Slug}}/maintenance">
+        <label>Title<input name="title" required placeholder="Primary DB failover drill"></label>
+        <div class="form-row">
+          <label>Starts<input type="datetime-local" name="starts_at" required></label>
+          <label>Ends<input type="datetime-local" name="ends_at" required></label>
+        </div>
+        <button class="btn btn-primary" type="submit">Create window</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
+{{end}}

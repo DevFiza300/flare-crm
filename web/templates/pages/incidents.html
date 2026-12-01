@@ -1,0 +1,51 @@
+{{define "pages/incidents.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incidents · {{.AppName}}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  {{template "partials/app_nav.html" .}}
+  <main class="wrap app-shell">
+    <div class="app-top">
+      <div>
+        <h1>Incidents</h1>
+        <p>Communicate outages with a clear timeline of updates</p>
+      </div>
+      <a class="btn btn-primary btn-sm" href="/app/{{.Org.Slug}}/incidents/new">Report incident</a>
+    </div>
+    <section class="panel">
+      {{if .Data}}
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Impact</th>
+            <th>Opened</th>
+            <th>Resolved</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Data}}
+          <tr>
+            <td><a href="/app/{{$.Org.Slug}}/incidents/{{.ID}}">{{.Title}}</a></td>
+            <td><span class="badge {{incidentClass .Status}}">{{.Status}}</span></td>
+            <td><span class="badge {{impactClass .Impact}}">{{.Impact}}</span></td>
+            <td class="muted">{{formatTime .CreatedAt}}</td>
+            <td class="muted">{{formatTimePtr .ResolvedAt}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <div class="empty">No incidents recorded yet.</div>
+      {{end}}
+    </section>
+  </main>
+</body>
+</html>
+{{end}}
