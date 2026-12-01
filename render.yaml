@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: flare
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: FLARE_DB
+        value: /tmp/flare.db
+      - key: FLARE_SEED
+        value: "true"
+      - key: FLARE_COOKIE_SECURE
+        value: "true"
+      - key: FLARE_APP_URL
+        sync: false

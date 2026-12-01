@@ -19,8 +19,16 @@ type Config struct {
 }
 
 func Load() Config {
+	addr := env("FLARE_ADDR", "")
+	if addr == "" {
+		if port := os.Getenv("PORT"); port != "" {
+			addr = ":" + port
+		} else {
+			addr = ":8080"
+		}
+	}
 	return Config{
-		Addr:           env("FLARE_ADDR", ":8080"),
+		Addr:           addr,
 		DatabasePath:   env("FLARE_DB", "flare.db"),
 		SessionSecret:  env("FLARE_SESSION_SECRET", "flare-dev-secret-change-in-production-32b"),
 		AppName:        env("FLARE_APP_NAME", "Flare"),
